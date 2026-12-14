@@ -45,6 +45,8 @@
     z-index: 1;
   }
   body.dimmed #dimLayer { opacity: 1; }
+  /* Theatre mode locks the page: no scrollbar, no layout shift. */
+  body.dimmed { overflow: hidden; }
 
   header, #roundNav, #overallProg, #panel, #footerBar, #finaleBanner, #noticeBar {
     position: relative; z-index: 3;
@@ -60,10 +62,6 @@
     font-weight: 400;
     font-size: 2.6rem;
     letter-spacing: 2px;
-    background: linear-gradient(90deg, #ffd76e, #cabcff, #ffd76e);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
     color: #57d97e;
     text-shadow: 0 0 18px rgba(87, 217, 126, 0.35), 0 2px 6px rgba(0,0,0,0.6);
   }
@@ -80,7 +78,6 @@
     font-size: 0.95rem;
     letter-spacing: 1px;
     font-variant-numeric: tabular-nums;
-
   }
   #countdown.hny {
     color: #7fc78f;
@@ -146,6 +143,9 @@
     box-shadow: 0 0 14px rgba(255,215,110,0.3);
   }
   .rpill.complete { border-color: #7fc78f; color: #7fc78f; }
+  .rpill.podium1 { border-color: rgba(255,215,110,0.55); color: #ffe8ae; }
+  .rpill.podium2 { border-color: rgba(200,205,215,0.5); color: #dde1e8; }
+  .rpill.podium3 { border-color: rgba(205,127,50,0.55); color: #e8b48a; }
   .rpill .dot {
     position: absolute;
     top: -4px; right: -4px;
@@ -176,6 +176,10 @@
   .roundHead h2.gold { color: #ffd76e; }
   .roundHead h2.green { color: #8fd0a0; }
   .roundHead h2.red { color: #e08a8a; }
+  /* Podium metals */
+  .roundHead h2.podium1 { color: #ffd76e; text-shadow: 0 0 22px rgba(255,215,110,0.45); }
+  .roundHead h2.podium2 { color: #d8dce4; text-shadow: 0 0 22px rgba(200,205,215,0.4); }
+  .roundHead h2.podium3 { color: #e0995c; text-shadow: 0 0 22px rgba(205,127,50,0.4); }
   .roundHead .sub { color: #9a94b0; margin-top: 6px; font-size: 0.9rem; }
 
   /* ---------- Player cards (rank rounds) ---------- */
@@ -193,7 +197,12 @@
     transition: all 0.15s ease;
   }
   .pcard.revealed { border-color: rgba(127,199,143,0.5); }
+  /* Podium card glows */
+  .pcard.podium1 { border-color: rgba(255,215,110,0.65); box-shadow: 0 0 18px rgba(255,215,110,0.18); }
+  .pcard.podium2 { border-color: rgba(200,205,215,0.55); box-shadow: 0 0 18px rgba(200,205,215,0.15); }
+  .pcard.podium3 { border-color: rgba(205,127,50,0.6);  box-shadow: 0 0 18px rgba(205,127,50,0.16); }
   .pcard .pname { font-weight: 700; color: #cabcff; font-size: 1rem; }
+  .pcard .medal { font-size: 1.5rem; margin-left: 4px; }
   .pcard .gift {
     margin: 14px auto 6px;
     display: block;
@@ -286,25 +295,27 @@
   .chip.bonus { border-color: rgba(255,215,110,0.45); }
   .chip.bonus.revealed { border-color: #ffd76e; color: #ffe8ae; }
 
-  /* ---------- Stage ---------- */
-  /* Fills nearly the whole viewport. Width grows to the screen edge, but
-     is capped so that (title bar + video) always fits the viewport
-     height — the cap converts available height (viewport minus title
-     bar, top margin and sticky bottom offset) into a 16:9 width. */
-
+  /* ---------- Stage (theatre mode) ---------- */
+  /* The player is fixed and centered in the viewport while open —
+     nudged slightly above true center so the composition feels
+     balanced under the header. The page itself cannot scroll while
+     theatre mode is active, so no scrollbar ever appears and the
+     header title stays exactly where it was. Width grows to fill
+     the screen but is capped so (title bar + video) always fits
+     the viewport height on 16:9 monitors. */
   #stage {
-    max-width: min(calc(100vw - 32px), calc((100vh - 130px) * 1.77778));
-    margin: 26px auto 0;
     display: none;
+    position: fixed;
+    left: 50%;
+    top: 46%;
+    transform: translate(-50%, -50%);
+    width: min(calc(100vw - 32px), calc((100vh - 110px) * 1.77778));
+    z-index: 4;
     border-radius: 16px;
     overflow: hidden;
     background: #000;
     box-shadow: 0 10px 40px rgba(0,0,0,0.6), 0 0 60px rgba(140,110,255,0.15);
-    position: sticky;
-    bottom: 16px;
   }
-	 /* Theatre mode locks the page: no scrollbar, no layout shift. */
-  	body.dimmed { overflow: hidden; }
   #stage.visible { display: block; }
   .stage-head {
     position: relative;
@@ -511,6 +522,8 @@
      3. Hardcoded below (nice to pre-fill for a hosted copy)
    The roster comes from the sheet's "Config" tab: column A = player
    name, column B = that player's tab name. One row per player.
+   Duplicate rows are ignored (first entry wins) and duplicates are
+   logged to the console.
    Each player tab: A = Number/label, B = Game Title, C = Trailer link,
    D = Game Box Art (image or video URL — .webm/.mp4 become a looping
    animated box art — as plain text).
@@ -534,6 +547,12 @@
    ===================================================================== */
 const DEFAULT_SHEET_ID = "";           // optional: pre-fill for your own hosted copy
 const CONFIG_TAB = "Config";
+
+/* Optional: put a sound file (e.g. "chest.mp3") in the same folder /
+   repo as this page and set REVEAL_SOUND_URL = "chest.mp3" to use it
+   for reveals. Leave empty to use the built-in synthesized
+   chest-opening chime (no copyright concerns). */
+const REVEAL_SOUND_URL = "";
 
 /* Optional: timezones for the New Year countdown, ordered east to west. */
 const TIMEZONES = [
@@ -657,6 +676,19 @@ function roundRank(r) { return RANK_COUNT - r; }
 function roundKind(r) {
   if (r < RANK_COUNT) return "rank";
   return ["honorable", "dishonorable", "bonus"][r - RANK_COUNT];
+}
+/* Podium: rank 3 = bronze, 2 = silver, 1 = gold. Returns "" for others. */
+function podiumClass(rank) {
+  if (rank === 1) return "podium1";
+  if (rank === 2) return "podium2";
+  if (rank === 3) return "podium3";
+  return "";
+}
+function podiumMedal(rank) {
+  if (rank === 1) return "🥇";
+  if (rank === 2) return "🥈";
+  if (rank === 3) return "🥉";
+  return "";
 }
 function roundTotal(r) {
   if (r < RANK_COUNT) return PLAYERS.length;
@@ -816,10 +848,13 @@ function parsePlayerSheet(name, text) {
 }
 
 /* Reads the Config tab: column A = player name, column B = tab name.
-   Skips blanks and obvious header rows. Returns [] on failure. */
+   Skips blanks, header rows, and duplicates (first entry for a given
+   tab name wins; later duplicates are logged and skipped). */
 function parseConfigTab(text) {
   const rows = parseCSV(text);
   const roster = [];
+  const seenTabs = new Set();
+  const seenNames = new Set();
   for (const cols of rows) {
     const name = cleanCell(cols[0]);
     const tab  = cleanCell(cols[1]);
@@ -827,6 +862,18 @@ function parseConfigTab(text) {
     if (!tab) continue;                       // name without a tab can't be loaded
     const lname = name.toLowerCase();
     if (lname === "player" || lname === "name" || lname === "players") continue;
+    if (seenTabs.has(tab)) {
+      console.warn('[Config] duplicate tab "' + tab + '" skipped (kept first entry "' +
+        (roster.find(r => r.tab === tab) || {}).name + '")');
+      continue;
+    }
+    if (seenNames.has(name)) {
+      console.warn('[Config] duplicate player name "' + name + '" skipped');
+      continue;
+    }
+    seenTabs.add(tab);
+    seenNames.add(name);
+    console.log('[Config] player "' + name + '" -> tab "' + tab + '"');
     roster.push({ name: name || tab, tab });
   }
   return roster;
@@ -1046,11 +1093,24 @@ function celebrate(n) {
   if (!fxOn) return;
   for (let i = 0; i < n; i++) setTimeout(launchOne, i * 260);
 }
-function revealFanfare() {
+function revealFanfare(rank) {
   if (!fxOn) return;
-  launchOne();
-  setTimeout(launchOne, 250);
-  confettiBurst(innerWidth / 2, innerHeight * 0.3);
+  if (rank === 1) {
+    /* Grand finale fanfare for the #1 pick */
+    for (let i = 0; i < 6; i++) setTimeout(launchOne, i * 220);
+    confettiBurst(innerWidth / 2, innerHeight * 0.3);
+    setTimeout(() => confettiBurst(innerWidth * 0.3, innerHeight * 0.4), 300);
+    setTimeout(() => confettiBurst(innerWidth * 0.7, innerHeight * 0.4), 500);
+  } else if (rank === 2 || rank === 3) {
+    /* Podium ranks get a slightly bigger fanfare than the rest */
+    launchOne();
+    setTimeout(launchOne, 250);
+    confettiBurst(innerWidth / 2, innerHeight * 0.3);
+  } else {
+    launchOne();
+    setTimeout(launchOne, 250);
+    confettiBurst(innerWidth / 2, innerHeight * 0.3);
+  }
 }
 
 (function fxLoop() {
@@ -1089,6 +1149,77 @@ fxToggle.addEventListener("click", () => {
   fxToggle.textContent = fxOn ? "🎆 Fireworks: ON" : "🎆 Fireworks: OFF";
 });
 celebrateBtn.addEventListener("click", () => celebrate(10));
+
+/* ==================== REVEAL SOUND (chest-opening chime) ==================== */
+/* If REVEAL_SOUND_URL is set (a local file like "chest.mp3" in the same
+   folder), that file plays instead. Otherwise a synthesized chime plays:
+   a low "unlock" thump followed by a rising sparkle arpeggio — the
+   classic treasure-chest shape, composed from scratch with Web Audio. */
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  /* Browsers require a user gesture before audio can start — since the
+     sound always plays on a click, resume() here satisfies that. */
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+
+function playChimeNote(ctx, when, freq, dur, gainVal, type) {
+  const osc = ctx.createOscillator();
+  const gn = ctx.createGain();
+  osc.type = type || "sine";
+  osc.frequency.value = freq;
+  gn.gain.setValueAtTime(0, when);
+  gn.gain.linearRampToValueAtTime(gainVal, when + 0.015);
+  gn.gain.exponentialRampToValueAtTime(0.001, when + dur);
+  osc.connect(gn).connect(ctx.destination);
+  osc.start(when);
+  osc.stop(when + dur + 0.05);
+}
+
+function playSynthReveal() {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  const t0 = ctx.currentTime;
+
+  /* Low "lock breaking open" thump */
+  const osc = ctx.createOscillator();
+  const gn = ctx.createGain();
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(180, t0);
+  osc.frequency.exponentialRampToValueAtTime(70, t0 + 0.25);
+  gn.gain.setValueAtTime(0.5, t0);
+  gn.gain.exponentialRampToValueAtTime(0.001, t0 + 0.3);
+  osc.connect(gn).connect(ctx.destination);
+  osc.start(t0);
+  osc.stop(t0 + 0.35);
+
+  /* Rising sparkle arpeggio — the classic "chest opens" flourish */
+  const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];   // C5 E5 G5 C6 E6
+  notes.forEach((f, i) => {
+    playChimeNote(ctx, t0 + 0.18 + i * 0.09, f, 0.55, 0.16, "sine");
+    playChimeNote(ctx, t0 + 0.18 + i * 0.09, f * 2, 0.35, 0.06, "sine"); // shimmer octave
+  });
+  /* Final resolution chord */
+  [1046.5, 1318.5, 1568.0].forEach((f) => {
+    playChimeNote(ctx, t0 + 0.18 + notes.length * 0.09 + 0.05, f, 0.9, 0.12, "sine");
+  });
+}
+
+function playRevealSound() {
+  if (REVEAL_SOUND_URL) {
+    try {
+      const a = new Audio(REVEAL_SOUND_URL);
+      a.volume = 0.6;
+      a.play().catch(err => console.warn("Sound file failed to play:", err));
+    } catch (e) { console.warn("Sound file failed:", e); }
+  } else {
+    playSynthReveal();
+  }
+}
 
 /* ==================== WORLDWIDE NEW YEAR COUNTDOWN ==================== */
 function tzOffsetMs(zone, date) {
@@ -1203,7 +1334,6 @@ function playTrailer(game, heading) {
                    "&rel=0";
   stage.classList.add("visible");
   document.body.classList.add("dimmed");
-  stage.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 /* ================================ MEDIA HELPER ================================ */
@@ -1265,8 +1395,14 @@ function render() {
     pill.className = "rpill";
     if (r === currentRound) pill.classList.add("current");
     if (roundTotal(r) > 0 && roundDone(r) >= roundTotal(r)) pill.classList.add("complete");
-    const kind = roundKind(r);
-    const label = kind === "rank" ? "#" + roundRank(r)
+           const kind = roundKind(r);
+           const rank = roundRank(r);
+           const pod = podiumClass(rank);
+           if (kind === "rank" && pod) {
+              pill.classList.add(pod);
+           }
+    const label = kind === "rank"
+                ? (podiumMedal(rank) ? "#" + rank + " " + podiumMedal(rank) : "#" + rank)
                 : kind === "honorable" ? "🤝 HON"
                 : kind === "dishonorable" ? "💀 DIS"
                 : "🎁 BONUS";
@@ -1281,10 +1417,19 @@ function render() {
 
   if (kind === "rank") {
     const rank = roundRank(currentRound);
+    const pod = podiumClass(rank);
+    const medal = podiumMedal(rank);
+    const podiumSub = {
+      1: "The grand finale — the crew's absolute favourite.",
+      2: "So close to the top — silver on the podium.",
+      3: "Bronze on the podium — a true great.",
+    }[rank] || "Everyone\u2019s number " + rank + " pick — one gift each. Who picked what?";
+
     roundHead.innerHTML =
       '<div class="label">Round ' + (currentRound + 1) + " of " + totalRounds + '</div>' +
-      '<h2 class="gold">Rank #' + rank + '</h2>' +
-      '<div class="sub">Everyone\u2019s number ' + rank + ' pick — one gift each. Who picked what?</div>';
+      '<h2 class="' + (pod || "gold") + '">Rank #' + rank +
+        (medal ? " " + medal : "") + '</h2>' +
+      '<div class="sub">' + podiumSub + '</div>';
 
     cards.innerHTML = "";
     mentionCols.innerHTML = "";
@@ -1295,8 +1440,10 @@ function render() {
       const isDone = !!(played[pi] && played[pi].top10[rank]);
 
       const card = document.createElement("div");
-      card.className = "pcard" + (isDone ? " revealed" : "");
-      card.innerHTML = '<div class="pname">' + p.name + "</div>";
+      card.className = "pcard" + (isDone ? " revealed" : "") +
+                       (pod ? " " + pod : "");
+      card.innerHTML = '<div class="pname">' + p.name +
+        (medal ? '<span class="medal">' + medal + '</span>' : "") + "</div>";
 
       if (isDone) {
         const content = document.createElement("div");
@@ -1325,7 +1472,8 @@ function render() {
         gift.addEventListener("click", () => {
           played[pi].top10[rank] = true;
           render();
-          revealFanfare();
+          playRevealSound();
+          revealFanfare(rank);
           playTrailer(game, stageHeading(p.name + " — #" + rank, game));
           checkFinale();
         });
@@ -1400,6 +1548,7 @@ function render() {
             if (!played[pi][kind]) played[pi][kind] = {};
             played[pi][kind][i] = true;
             render();
+            playRevealSound();
             revealFanfare();
             checkFinale();
           }
@@ -1425,12 +1574,20 @@ reloadBtn.addEventListener("click", connectToSheet);
 
 async function connectToSheet() {
   roundHead.innerHTML = '<div class="sub">⏳ Loading picks from Google Sheets…</div>';
-  await loadFromSheet();
-  currentRound = 0;
-  finaleBanner.classList.remove("visible");
-  render();
+  try {
+    await loadFromSheet();
+    currentRound = 0;
+    finaleBanner.classList.remove("visible");
+    render();
+  } catch (err) {
+    console.error("[Boot] fatal:", err);
+    PLAYERS = SAMPLE_PLAYERS;
+    played = PLAYERS.map(() => ({ top10: {}, honorable: {}, dishonorable: {}, bonus: {} }));
+    roundHead.innerHTML =
+      '<div class="sub" style="color:#e08a8a">❌ Load failed: ' + err.message + '</div>';
+    render();
+  }
 }
-
 /* ================================ SHEET ID MODAL ================================ */
 function openSheetModal() {
   sheetIdInput.value = sheetIdFromStorage() || DEFAULT_SHEET_ID;
