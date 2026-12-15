@@ -1,6 +1,6 @@
 This is a website which pulls from a Google Sheet to allow you to show off and go through your top games of the year.
-If you need a link, here's the [github hosted one.
-](https://micahsm.github.io/ANewYearInReview/)
+If you need a link, here's the [github hosted one](https://micahsm.github.io/ANewYearInReview/?sheet=s1bQkmV6Z_evtowoHRVOGd9yEg9niObVzzhLjssuZR0Uw).
+
 You can set it up as either solo or in a group of your friends to celebrate the new year!
 
 To Sync it to your doc, make sure your doc is publicly visible, and click the "Sheet ID" Button at the bottom.
