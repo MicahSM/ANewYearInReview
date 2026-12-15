@@ -1,5 +1,13 @@
 This is a website which pulls from a Google Sheet to allow you to show off and go through your top games of the year.
+If you need a link, here's the [github hosted one.
+](https://micahsm.github.io/ANewYearInReview/)
 You can set it up as either solo or in a group of your friends to celebrate the new year!
+
+To Sync it to your doc, make sure your doc is publicly visible, and click the "Sheet ID" Button at the bottom.
+
+<img width="1158" height="611" alt="brave_76FvYDTrA0" src="https://github.com/user-attachments/assets/62ecb551-190b-44ab-ade9-a2f4a5c9d341" />
+
+Paste the spreadsheet ID from your sheet's URL — the part between /d/ and /edit. Saved in this browser, so you only do it once per device. You can also link straight to a sheet with ?sheet=ID in the page URL.
 
 Here's a Sample Backend Sheet (Feel Free to Make a Copy!):
 https://docs.google.com/spreadsheets/d/1bQkmV6Z_evtowoHRVOGd9yEg9niObVzzhLjssuZR0Uw/edit?gid=0#gid=0
