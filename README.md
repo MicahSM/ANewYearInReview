@@ -26,7 +26,7 @@ Individual Tabs:
 
 <img width="1525" height="443" alt="image" src="https://github.com/user-attachments/assets/5feef23a-bd50-417e-8eb6-621a2c944ada" />
 
-Number should stay as the same in this example, but you don't have to fill out the full set of Honorable Mention, Dishonorable Mention, or Bonus Link. They do still show up to stop spoilers!
-Game Title is Exactly as it says, the Title of the Game you picked and want displayed.
-Trailer Link is a link to a *YOUTUBE* Video Trailer. Do not use anything else, it's not tested or made for it.
-Game Box Art can me any direct link to a Photo or a WebM, I recommend using SteamGridDB to source some cool ones, but you can use anything.
+- Number should stay as the same in this example, but you don't have to fill out the full set of Honorable Mention, Dishonorable Mention, or Bonus Link. They do still show up to stop spoilers!
+- Game Title is Exactly as it says, the Title of the Game you picked and want displayed.
+- Trailer Link is a link to a *YOUTUBE* Video Trailer. Do not use anything else, it's not tested or made for it.
+- Game Box Art can me any direct link to a Photo or a WebM, I recommend using SteamGridDB to source some cool ones, but you can use anything.
